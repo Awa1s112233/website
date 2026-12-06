@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AM TrackHood | Admin Dashboard</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,Helvetica,sans-serif;background:#f7f6f3;color:#191919}
+    header{background:#fff;border-bottom:1px solid #e8e6e1;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+    .brand{font-size:21px;font-weight:800;letter-spacing:.3px}.brand span{font-weight:400}
+    .muted{color:#777;font-size:13px}
+    main{max-width:1180px;margin:30px auto;padding:0 18px}
+    .panel{background:#fff;border:1px solid #e9e7e2;border-radius:12px;padding:24px;margin-bottom:22px}
+    h1{font-size:25px;margin-bottom:8px}h2{font-size:19px;margin-bottom:18px}
+    label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}
+    input,textarea,select{width:100%;padding:12px;border:1px solid #d9d7d1;border-radius:7px;background:#fff;font:inherit;font-size:14px}
+    textarea{min-height:75px;resize:vertical}
+    button{border:0;border-radius:7px;padding:11px 16px;background:#171717;color:#fff;font-weight:700;cursor:pointer}
+    button.secondary{background:#eee;color:#222}button.danger{background:#a52a2a}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+    .hidden{display:none!important}
+    .status{font-size:13px;margin-top:12px;white-space:pre-wrap;color:#555}
+    .status.error{color:#a12626}.status.ok{color:#167044}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+    .tabs button.active{background:#555}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:650px}
+    th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top}
+    th{color:#666;font-weight:700}
+    .product-img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:#eee}
+    .pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#f0eee9;font-size:11px}
+    .small{font-size:12px;color:#777}
+    .order-category{display:inline-block;margin-top:5px;padding:5px 8px;border-radius:6px;background:#fff3d6;color:#6b4300;font-size:12px;font-weight:800;letter-spacing:.25px;border:1px solid #f0d28a}
+    @media(max-width:650px){.row{grid-template-columns:1fr}.panel{padding:17px}header{padding:15px 18px}h1{font-size:22px}}
+  </style>
+</head>
+<body>
+<header>
+  <div><div class="brand">AM <span>TrackHood</span></div><div class="muted">Private admin dashboard</div></div>
+  <button id="logoutBtn" class="secondary hidden">Log out</button>
+</header>
+<main>
+  <section id="loginPanel" class="panel" style="max-width:440px;margin:55px auto">
+    <h1>Admin Login</h1>
+    <p class="muted">Sign in with your Supabase admin account.</p>
+    <form id="loginForm">
+      <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <div class="actions"><button type="submit" id="loginBtn">Login</button></div>
+    </form>
+    <div id="loginStatus" class="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="topline">
+      <div><h1>Dashboard</h1><p class="muted">Manage AM TrackHood products and customer orders.</p></div>
+      <span id="signedInAs" class="small"></span>
+    </div>
+    <div class="tabs">
+      <button id="productsTab" class="active">Products</button>
+      <button id="ordersTab" class="secondary">Orders</button>
+    </div>
+
+    <section id="productsSection" class="panel">
+      <h2 id="formHeading">Add a product</h2>
+      <form id="productForm">
+        <input id="productId" type="hidden">
+        <div class="row">
+          <div><label for="productName">Product name</label><input id="productName" required maxlength="100" placeholder="e.g. Classic Hoodie"></div>
+          <div><label for="productColor">Color</label><input id="productColor" maxlength="50" placeholder="e.g. Black"></div>
+          <div><label for="productPrice">Price (PKR)</label><input id="productPrice" type="number" min="1" step="1" required placeholder="1950"></div>
+          <div><label for="productCategory">Category</label><select id="productCategory" required>
+            <option value="Couple’s Edition">Couple’s Edition</option>
+            <option value="Classy Elegance">PLAIN CLASSY ELEGANCE</option>
+            <option value="Printed Hoodie Edition">Printed Hoodie Edition</option>
+            <option value="Trackwear Collection">Trackwear Collection</option>
+          </select></div>
+          <div><label for="productSizes">Available sizes (comma separated)</label><input id="productSizes" value="S, M, L, XL" placeholder="S, M, L, XL"></div>
+          <div><label for="productStock">Stock quantity</label><input id="productStock" type="number" min="0" step="1" value="0"></div>
+          <div><label for="productImage">Product image</label><input id="productImage" type="file" accept="image/*"><div class="small">Choose a photo from your computer. Images upload to Supabase Storage.</div></div>
+        </div>
+        <label for="productDescription">Description</label><textarea id="productDescription" placeholder="Product details..."></textarea>
+        <label><input id="productActive" type="checkbox" checked style="width:auto;margin-right:7px"> Show this product on the public website</label>
+        <label><input id="productFeatured" type="checkbox" style="width:auto;margin-right:7px"> Show in Trending Now (up to 4 products)</label>
+        <div class="actions"><button type="submit" id="saveProductBtn">Save product</button><button type="button" id="cancelEditBtn" class="secondary hidden">Cancel edit</button></div>
+        <div id="productStatus" class="status"></div>
+      </form>
+    </section>
+
+    <section id="productListSection" class="panel">
+      <div class="topline"><h2>Products</h2><button id="refreshProducts" class="secondary">Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Image</th><th>Product</th><th>Color</th><th>Price</th><th>Category</th><th>Stock</th><th>Visibility</th><th>Trending</th><th>Actions</th></tr></thead><tbody id="productsBody"><tr><td colspan="9">Loading products...</td></tr></tbody></table></div>
+      <div id="productsStatus" class="status"></div>
+    </section>
+
+    <section id="ordersSection" class="panel hidden">
+      <div class="topline"><h2>Customer orders</h2><button id="refreshOrders" class="secondary">Refresh</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Order reference</th><th>Customer</th><th>Email</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th>Update</th><th>Delete</th></tr></thead><tbody id="ordersBody"><tr><td colspan="9">Loading orders...</td></tr></tbody></table></div>
+      <div id="ordersStatus" class="status"></div>
+    </section>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://qiklnansibixggogrmor.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_L6MwNrdLGtDcWOtPqxK00A_kUJ-Cj8C";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id);
+
+  function showStatus(id, message, isError=false) {
+    const el=$(id); el.textContent=message; el.className='status'+(message?(isError?' error':' ok'):'');
+  }
+  function safe(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function money(value) {
+    return 'Rs. '+Number(value||0).toLocaleString('en-PK');
+  }
+  function setLoggedIn(user) {
+    $('loginPanel').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    $('logoutBtn').classList.remove('hidden');
+    $('signedInAs').textContent=user.email||'Admin';
+    loadProducts();
+  }
+  async function verifyAdmin(user) {
+    const {data,error}=await db.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error('This account is not listed as an admin. Check the admin_users table.');
+  }
+  async function checkSession() {
+    const {data:{session}}=await db.auth.getSession();
+    if(!session) return;
+    try { await verifyAdmin(session.user); setLoggedIn(session.user); }
+    catch(e) { await db.auth.signOut(); showStatus('loginStatus',e.message,true); }
+  }
+
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault(); $('loginBtn').disabled=true; showStatus('loginStatus','Signing in...');
+    try {
+      const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+      if(error) throw error;
+      await verifyAdmin(data.user);
+      showStatus('loginStatus','');
+      setLoggedIn(data.user);
+    } catch(err) {
+      showStatus('loginStatus',err.message||'Login failed. Check your email and password.',true);
+      await db.auth.signOut();
+    } finally {$('loginBtn').disabled=false;}
+  });
+  $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.reload();});
+
+  $('productsTab').addEventListener('click',()=>{
+    $('productsSection').classList.remove('hidden');$('productListSection').classList.remove('hidden');$('ordersSection').classList.add('hidden');
+    $('productsTab').classList.add('active');$('productsTab').classList.remove('secondary');$('ordersTab').classList.remove('active');$('ordersTab').classList.add('secondary');
+  });
+  $('ordersTab').addEventListener('click',()=>{
+    $('productsSection').classList.add('hidden');$('productListSection').classList.add('hidden');$('ordersSection').classList.remove('hidden');
+    $('ordersTab').classList.add('active');$('ordersTab').classList.remove('secondary');$('productsTab').classList.remove('active');$('productsTab').classList.add('secondary');
+    loadOrders();
+  });
+
+  function displayCategory(category){
+    const categoryNames={
+      'Couple’s Edition':'COUPLE’S EDITION',
+      'Classy Elegance':'PLAIN CLASSY ELEGANCE',
+      'Printed Hoodie Edition':'PRINTED HOODIE EDITION',
+      'Trackwear Collection':'TRACKWEAR COLLECTION',
+      'Elite Couple Love Printed Hoodies':'COUPLE’S EDITION',
+      'Plain Classic Hoodies':'PLAIN CLASSY ELEGANCE',
+      'Printed Hoodies - Girls':'PRINTED HOODIE EDITION',
+      'Printed Hoodies - Boys':'PRINTED HOODIE EDITION',
+      'Plain Tracksuits':'TRACKWEAR COLLECTION',
+      'Printed Tracksuits - Boys':'TRACKWEAR COLLECTION',
+      'Printed Tracksuits - Girls':'TRACKWEAR COLLECTION'
+    };
+    return categoryNames[category]||category;
+  }
+
+  async function loadProducts(){
+    $('productsBody').innerHTML='<tr><td colspan="8">Loading...</td></tr>';
+    const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});
+    if(error){$('productsBody').innerHTML='';showStatus('productsStatus',error.message,true);return;}
+    showStatus('productsStatus','');
+    if(!data.length){$('productsBody').innerHTML='<tr><td colspan="9">No products yet. Add your first product above.</td></tr>';return;}
+    $('productsBody').innerHTML=data.map(p=>`<tr>
+      <td>${p.image_url?`<img class="product-img" src="${safe(p.image_url)}" alt="">`:'—'}</td>
+      <td><strong>${safe(p.name)}</strong><div class="small">${safe(p.description||'')}</div></td>
+      <td>${safe(p.color||"—")}</td><td>${money(p.price)}</td><td>${safe(displayCategory(p.category))}</td><td>${Number(p.stock||0)}</td>
+      <td><span class="pill">${p.is_active?'Visible':'Hidden'}</span></td>
+      <td><span class="pill">${p.is_featured?'Yes':'No'}</span></td>
+      <td><div class="actions" style="margin:0"><button class="secondary edit-btn" data-id="${p.id}">Edit</button><button class="danger delete-btn" data-id="${p.id}">Delete</button></div></td>
+    </tr>`).join('');
+    document.querySelectorAll('.edit-btn').forEach(b=>b.addEventListener('click',()=>editProduct(data.find(p=>p.id===b.dataset.id))));
+    document.querySelectorAll('.delete-btn').forEach(b=>b.addEventListener('click',()=>deleteProduct(b.dataset.id)));
+  }
+  function editProduct(p){
+    if(!p)return;
+    $('productId').value=p.id;$('productName').value=p.name;$('productColor').value=p.color||'';$('productPrice').value=p.price;
+    const legacyCategoryMap={
+      'Elite Couple Love Printed Hoodies':'Couple’s Edition',
+      'Plain Classic Hoodies':'Classy Elegance',
+      'Printed Hoodies - Girls':'Printed Hoodie Edition',
+      'Printed Hoodies - Boys':'Printed Hoodie Edition',
+      'Plain Tracksuits':'Trackwear Collection',
+      'Printed Tracksuits - Boys':'Trackwear Collection',
+      'Printed Tracksuits - Girls':'Trackwear Collection'
+    };
+    $('productCategory').value=legacyCategoryMap[p.category]||p.category;$('productSizes').value=(p.sizes||[]).join(', ');
+    $('productStock').value=p.stock??0;$('productDescription').value=p.description||'';
+    $('productActive').checked=!!p.is_active;$('productFeatured').checked=!!p.is_featured;$('productImage').value='';
+    $('formHeading').textContent='Edit product';$('saveProductBtn').textContent='Update product';
+    $('cancelEditBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function resetProductForm(){
+    $('productForm').reset();$('productId').value='';$('productSizes').value='S, M, L, XL';$('productStock').value='0';$('productActive').checked=true;$('productFeatured').checked=false;
+    $('formHeading').textContent='Add a product';$('saveProductBtn').textContent='Save product';$('cancelEditBtn').classList.add('hidden');showStatus('productStatus','');
+  }
+  $('cancelEditBtn').addEventListener('click',resetProductForm);
+  $('productForm').addEventListener('submit',async e=>{
+    e.preventDefault();$('saveProductBtn').disabled=true;showStatus('productStatus','Saving product...');
+    try{
+      const id=$('productId').value;
+      let imageUrl=null;
+      if(id){
+        const {data:old,error}=await db.from('products').select('image_url').eq('id',id).single();
+        if(error)throw error;imageUrl=old.image_url;
+      }
+      const file=$('productImage').files[0];
+      if(file){
+        if(!file.type.startsWith('image/'))throw new Error('Please select an image file.');
+        if(file.size>5*1024*1024)throw new Error('Image must be 5 MB or smaller.');
+        const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+        const path=`${crypto.randomUUID()}.${ext}`;
+        const {error:uploadError}=await db.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});
+        if(uploadError)throw uploadError;
+        const {data:urlData}=db.storage.from('product-images').getPublicUrl(path);imageUrl=urlData.publicUrl;
+      }
+      const payload={
+        name:$('productName').value.trim(),color:$('productColor').value.trim(),description:$('productDescription').value.trim(),
+        price:Number($('productPrice').value),category:$('productCategory').value,
+        sizes:$('productSizes').value.split(',').map(s=>s.trim()).filter(Boolean),
+        stock:Number($('productStock').value||0),image_url:imageUrl,is_active:$('productActive').checked,is_featured:$('productFeatured').checked
+      };
+      if(!payload.sizes.length)throw new Error('Enter at least one size.');
+      const result=id?await db.from('products').update(payload).eq('id',id):await db.from('products').insert(payload);
+      if(result.error)throw result.error;
+      showStatus('productStatus','Product saved successfully.');resetProductForm();await loadProducts();
+    }catch(err){showStatus('productStatus',err.message||'Could not save product.',true);}
+    finally{$('saveProductBtn').disabled=false;}
+  });
+  async function deleteProduct(id){
+    if(!confirm('Delete this product? This cannot be undone.'))return;
+    const {error}=await db.from('products').delete().eq('id',id);
+    if(error){showStatus('productsStatus',error.message,true);return;}
+    showStatus('productsStatus','Product deleted.');loadProducts();
+  }
+  $('refreshProducts').addEventListener('click',loadProducts);
+
+  async function loadOrders(){
+    $('ordersBody').innerHTML='<tr><td colspan="9">Loading...</td></tr>';
+    const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
+    if(error){$('ordersBody').innerHTML='';showStatus('ordersStatus',error.message,true);return;}
+    showStatus('ordersStatus','');
+    if(!data.length){$('ordersBody').innerHTML='<tr><td colspan="9">No orders received yet.</td></tr>';return;}
+
+    // Resolve each ordered product's current name/category from the products table.
+    // This also supports orders whose saved item JSON contains only product_id, size and quantity.
+    const productIds=[...new Set(data.flatMap(o=>Array.isArray(o.items)?o.items.map(i=>i.product_id||i.productId||i.id).filter(Boolean):[]))];
+    let productById={};
+    if(productIds.length){
+      const {data:products,error:productsError}=await db.from('products').select('id,name,category,color').in('id',productIds);
+      if(productsError){showStatus('ordersStatus','Could not load product categories: '+productsError.message,true);return;}
+      productById=Object.fromEntries((products||[]).map(p=>[String(p.id),p]));
+    }
+
+    const statuses=['Pending','Confirmed','Processing','Shipped','Delivered','Cancelled'];
+    $('ordersBody').innerHTML=data.map(o=>{
+      const items=Array.isArray(o.items)?o.items.map(i=>{
+        const product=productById[String(i.product_id||i.productId||i.id)]||{};
+        const itemName=i.name||i.title||product.name||'Item';
+        const category=i.category||product.category||'Category unavailable';
+        const color=i.color||product.color||'';
+        const colorText=color?` · Color ${safe(color)}`:'';
+        const size=i.size?` · Size ${safe(i.size)}`:'';
+        return `<div><strong>${safe(itemName)}</strong>${colorText}${size} × ${Number(i.quantity||i.qty||1)}<div class="order-category">CATEGORY: ${safe(displayCategory(category))}</div></div>`;
+      }).join('<hr style="border:0;border-top:1px solid #eee;margin:7px 0">'):safe(JSON.stringify(o.items));
+      const orderReference = o.order_reference || String(o.id).slice(0,8);
+      return `<tr><td><strong>${safe(orderReference)}</strong></td>
+      <td>${safe(o.customer_name)}<div class="small">${safe(o.phone)}<br>${safe(o.address)}</div></td>
+      <td>${safe(o.customer_email || "—")}</td>
+      <td>${items}</td><td>${money(o.total_amount)}</td><td>${new Date(o.created_at).toLocaleString()}</td>
+      <td><select class="order-status" data-id="${o.id}">${statuses.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
+      <td><button class="save-order-btn" data-id="${o.id}">Save</button></td>
+      <td><button class="danger delete-order-btn" data-id="${o.id}">Delete</button></td></tr>`;
+    }).join('');
+    document.querySelectorAll('.save-order-btn').forEach(b=>b.addEventListener('click',async()=>{
+      const select=document.querySelector(`.order-status[data-id="${b.dataset.id}"]`);
+      b.disabled=true;const {error}=await db.from('orders').update({status:select.value}).eq('id',b.dataset.id);
+      b.disabled=false;if(error)showStatus('ordersStatus',error.message,true);else showStatus('ordersStatus','Order status updated.');
+    }));
+    document.querySelectorAll('.delete-order-btn').forEach(b=>b.addEventListener('click',async()=>{
+      if(!confirm('Permanently delete this order? This cannot be undone.')) return;
+      b.disabled=true;
+      const {error}=await db.from('orders').delete().eq('id',b.dataset.id);
+      b.disabled=false;
+      if(error) showStatus('ordersStatus','Delete failed: '+error.message,true);
+      else { showStatus('ordersStatus','Order deleted.'); await loadOrders(); }
+    }));
+  }
+  $('refreshOrders').addEventListener('click',loadOrders);
+  checkSession();
+})();
+</script>
+</body>
+</html>
